@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Kuis Sejarah Indonesia - AREK AI Jatim 2025</title>
+  <style>
+      body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #eef2f7;
+    margin: 0; padding: 0;
+    display: flex;
+    justify-content:center;
+    align-items: start;
+    min-height: 100vh;
+  }
+  .container {
+    margin-top: 40px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.30);
+    max-width: 600px;
+    width: 95%;
+    padding: 30px 40px;
+    transition: opacity 0.5s ease;
+  }
+  h1 {
+    text-align: center;
+    color: #123456;
+    margin-bottom: 20px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+  #landing-page {
+    text-align: center;
+    padding: 50px 0;
+  }
+  #landing-page h2 {
+    color: #4285f4;
+    font-size: 2rem;
+    margin-bottom: 15px;
+  }
+  #landing-page p {
+    font-size: 1.1rem;
+    color: #555;
+    margin-bottom: 30px;
+  }
+  #startBtn {
+    background: #4caf50;
+    color: white;
+    font-size: 1.2rem;
+    padding: 15px 40px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  #startBtn:hover {
+    background: #388e3c;
+  }
+
+  #progress {
+    height: 10px;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  #progressBar {
+    height: 10px;
+    background: #4285f4;
+    width: 0%;
+    transition: width 0.4s ease;
+  }
+  #timer {
+    text-align: right;
+    font-weight: bold;
+    color: #f44336;
+    margin-bottom: 10px;
+  }
+  #question {
+    font-weight: 700;
+    font-size: 1.25rem;
+    margin-bottom: 20px;
+    min-height: 70px;
+  }
+  .choices {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .choice {
+    background: #f5f7fa;
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.25s ease;
+    user-select: none;
+  }
+  .choice:hover:not(.disabled) {
+    background: #e3ebfc;
+  }
+  .choice.correct {
+    border-color: #4caf50;
+    background: #d4edda;
+    color: #256029;
+  }
+  .choice.wrong {
+    border-color: #f44336;
+    background: #f8d7da;
+    color: #721c24;
+  }
+  #feedback {
+    margin-top: 15px;
+    font-size: 1.05rem;
+  }
+  #scoreNow {
+    margin-top: 10px;
+    font-size: 1rem;
+    color: #333;
+  }
+  #nextBtn {
+    background: #4285f4;
+    color: white;
+    font-size: 1.1rem;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 8px;
+    cursor: not-allowed;
+    opacity: 0.6;
+    margin-top: 20px;
+    width: 100%;
+    transition: all 0.3s;
+  }
+  #nextBtn.enabled {
+    cursor: pointer;
+    opacity: 1;
+  }
+  #result {
+    text-align: center;
+    font-size: 1.4rem;
+    line-height: 1.4;
+    margin-top: 40px;
+    display: none;
+  }
+  #result strong {
+    font-size: 2.2rem;
+    color: #4285f4;
+  }
+  #restartBtn {
+    margin-top: 30px;
+    background: #4caf50;
+    color: white;
+    border: none;
+    padding: 14px 35px;
+    font-size: 1.1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+  #restartBtn:hover {
+    background: #388e3c;
+  }
+  </style>
+</head>
+<body>
+  <div class="container" id="container">
+    <h1>Kuis Sejarah Indonesia</h1>
+
+    <div id="landing-page">
+        <h2>Selamat Datang! 👋</h2>
+        <p>Uji pengetahuan Anda tentang sejarah penting Indonesia dalam kuis singkat ini. Siap untuk memulai?</p>
+           
+    <div style="margin-bottom: 25px;">
+        <label for="level-select" style="font-weight: 600; display: block; margin-bottom: 8px; color: #123456;">Pilih Tingkat Kesulitan:</label>
+        <select id="level-select" style="padding: 10px; border-radius: 6px; border: 1px solid #ccc; width: 50%; max-width: 250px; font-size: 1rem;">
+            <option value="mudah">Mudah</option>
+            <option value="sedang">Sedang</option>
+            <option value="sulit">Sulit</option>
+        </select>
+    </div>
+        <button id="startBtn">Mulai Kuis</button>
+    </div>
+
+    <div id="quiz-area" style="display: none;">
+      <div id="progress"><div id="progressBar"></div></div>
+      <div id="timer">Waktu: <span id="timeLeft">30</span> detik</div>
+      <div id="question"></div>
+      <ul id="choices" class="choices"></ul>
+      <div id="feedback"></div>
+      <div id="scoreNow"></div>
+      <button id="nextBtn" disabled>Soal Berikutnya</button>
+    </div>
+
+    <div id="result">
+      <p>Skor Akhir Anda: <strong id="score"></strong></p>
+      <p id="message"></p>
+      <button id="restartBtn">Mulai Ulang</button>
+    </div>
+  </div>
+
+    <script>
+   const quizData = [
+{q:"Siapakah proklamator kemerdekaan Indonesia?", choices:["Soekarno","Mohammad Hatta","Soekarno & Mohammad Hatta","Ki Hajar Dewantara"], answer:2, explain:"Proklamator kemerdekaan Indonesia adalah Soekarno dan Mohammad Hatta."},
+  {q:"Tahun berapa Indonesia memproklamasikan kemerdekaannya?", choices:["1944","1945","1946","1950"], answer:1, explain:"Kemerdekaan Indonesia diproklamasikan pada 17 Agustus 1945."},
+  {q:"Apa nama teks yang dibacakan saat proklamasi kemerdekaan?", choices:["Sumpah Pemuda","Proklamasi Kemerdekaan","Teks Pancasila","Teks UUD 1945"], answer:1, explain:"Teks Proklamasi Kemerdekaan dibacakan oleh Soekarno pada 17 Agustus 1945."},
+  {q:"Siapakah tokoh pahlawan nasional yang dijuluki 'Bapak Pendidikan Indonesia'?", choices:["Ki Hajar Dewantara","R.A. Kartini","Soekarno","Diponegoro"], answer:0, explain:"Ki Hajar Dewantara dikenal sebagai Bapak Pendidikan Nasional."},
+  {q:"Tahun berapa Konferensi Meja Bundar dilaksanakan?", choices:["1949","1950","1945","1947"], answer:0, explain:"Konferensi Meja Bundar (KMB) dilaksanakan pada tahun 1949 di Den Haag."},
+    {q: "Sumpah Palapa yang diucapkan oleh Gajah Mada memiliki makna untuk menyatukan wilayah Nusantara di bawah kekuasaan kerajaan apa?", choices:["Sriwijaya","Pajajaran","Singasari","Majapahit"],answer:3,explain: "Sumpah Palapa adalah ikrar Patih Gajah Mada untuk tidak akan menikmati kesenangan sebelum berhasil menyatukan seluruh Nusantara di bawah kekuasaan Kerajaan Majapahit (abad ke-14)."
+    },
+  {q:"Di kota manakah naskah Proklamasi Kemerdekaan Indonesia disiapkan?", choices:["Jakarta","Rengasdengklok","Yogyakarta","Bandung"], answer:0, explain:"Naskah Proklamasi dirumuskan di kediaman Laksamana Tadashi Maeda di Jakarta."},
+  {q:"Peristiwa penculikan Soekarno dan Hatta ke Rengasdengklok bertujuan untuk...", choices:["Menyusun teks proklamasi","Menjauhkan mereka dari pengaruh Jepang","Melantik PPKI","Melarikan diri dari Sekutu"], answer:1, explain:"Tokoh muda membawa Soekarno dan Hatta ke Rengasdengklok untuk meyakinkan mereka agar segera memproklamasikan kemerdekaan tanpa pengaruh Jepang."},
+  {q:"Siapa tokoh yang mengetik naskah asli Proklamasi?", choices:["Sayuti Melik","Mohammad Hatta","Soekarno","Achmad Soebardjo"], answer:0, explain:"Naskah yang ditulis tangan oleh Soekarno kemudian diketik rapi oleh Sayuti Melik."},
+  {q:"Pemberontakan G30S/PKI terjadi pada tahun...", choices:["1955","1960","1965","1966"], answer:2, explain:"Peristiwa Gerakan 30 September yang didalangi PKI terjadi pada tahun 1965."}
+];
+
+// Elemen utama
+const questionEl = document.getElementById('question');
+const choicesEl = document.getElementById('choices');
+const nextBtn = document.getElementById('nextBtn');
+const feedbackEl = document.getElementById('feedback');
+const scoreNowEl = document.getElementById('scoreNow');
+const progressBar = document.getElementById('progressBar');
+const timerEl = document.getElementById('timeLeft');
+const resultArea = document.getElementById('result');
+const scoreEl = document.getElementById('score');
+const messageEl = document.getElementById('message');
+const restartBtn = document.getElementById('restartBtn');
+const quizArea = document.getElementById('quiz-area');
+const container = document.getElementById('container');
+const landingPage = document.getElementById('landing-page');
+const startBtn = document.getElementById('startBtn');
+const levelSelect = document.getElementById('level-select');
+
+let questions = [];
+let currentIndex = 0;
+let score = 0;
+let timeLeft = 30;
+let timer;
+let answered = false;
+
+// Acak urutan soal
+function shuffle(array) {
+  return array.sort(() => Math.random() - 0.5);
+}
+
+function startQuiz() {
+  landingPage.style.display = 'none';
+  quizArea.style.display = 'block';
+  questions = shuffle([...quizData]);
+  currentIndex = 0;
+  score = 0;
+  resultArea.style.display = 'none';
+  loadQuestion();
+}
+
+function loadQuestion() {
+  clearInterval(timer);
+  timeLeft = 30;
+  timerEl.textContent = timeLeft;
+  timer = setInterval(countdown, 1000);
+  answered = false;
+  feedbackEl.textContent = "";
+  scoreNowEl.textContent = `Skor sementara: ${score}`;
+  nextBtn.disabled = true;
+  nextBtn.classList.remove('enabled');
+
+  const q = questions[currentIndex];
+  questionEl.textContent = `Soal ${currentIndex + 1} dari ${questions.length}: ${q.q}`;
+  choicesEl.innerHTML = '';
+  q.choices.forEach((choice, i) => {
+    const li = document.createElement('li');
+    li.className = 'choice';
+    li.textContent = choice;
+    li.addEventListener('click', () => selectAnswer(i));
+    choicesEl.appendChild(li);
+  });
+
+  updateProgress();
+  fadeIn();
+}
+
+function countdown() {
+  timeLeft--;
+  timerEl.textContent = timeLeft;
+  if (timeLeft <= 0) {
+    clearInterval(timer);
+    showAnswer(-1); // waktu habis, tidak menjawab
+  }
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  clearInterval(timer);
+  showAnswer(i);
+}
+
+function showAnswer(selected) {
+  answered = true;
+  const q = questions[currentIndex];
+  const correct = q.answer;
+
+  [...choicesEl.children].forEach((c, idx) => {
+    c.classList.add('disabled');
+    if (idx === correct) c.classList.add('correct');
+    else if (idx === selected && idx !== correct) c.classList.add('wrong');
+  });
+
+  if (selected === correct) {
+    score++;
+    feedbackEl.textContent = "✅ Benar! " + q.explain;
+  } else if (selected === -1) {
+    feedbackEl.textContent = "⏰ Waktu habis! " + q.explain;
+  } else {
+    feedbackEl.textContent = "❌ Salah! " + q.explain;
+  }
+
+  scoreNowEl.textContent = `Skor sementara: ${score}`;
+  nextBtn.disabled = false;
+  nextBtn.classList.add('enabled');
+}
+
+function updateProgress() {
+  let percent = ((currentIndex) / questions.length) * 100;
+  progressBar.style.width = `${percent}%`;
+}
+
+function fadeIn() {
+  container.style.opacity = 0;
+  setTimeout(() => container.style.opacity = 1, 100);
+}
+
+nextBtn.addEventListener('click', () => {
+  if (!answered) return;
+  currentIndex++;
+  if (currentIndex < questions.length) loadQuestion();
+  else showResult();
+});
+
+function showResult() {
+  clearInterval(timer);
+  quizArea.style.display = 'none';
+  resultArea.style.display = 'block';
+  progressBar.style.width = "100%";
+  const percent = Math.round((score / questions.length) * 100);
+  scoreEl.textContent = `${score} / ${questions.length} (${percent}%)`;
+  messageEl.textContent =
+    percent >= 80 ? "Hebat! Kamu menguasai sejarah Indonesia!"
+    : percent >= 50 ? "Cukup bagus! Tapi bisa lebih baik lagi."
+    : "Terus belajar sejarah ya!";
+}
+
+restartBtn.addEventListener('click', startQuiz);
+startBtn.addEventListener('click', startQuiz);
+    </script>
+</body>
+</html>
